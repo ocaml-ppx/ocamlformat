@@ -4,6 +4,18 @@ Items marked with an asterisk (\*) are changes that are likely to format
 existing code differently from the previous release when using the default
 profile. This started with version 0.26.0.
 
+## Unreleased
+
+### Changed
+
+- \* The global configuration is now applied by default as a fallback when
+  no `.ocamlformat` file is found, without requiring
+  `--enable-outside-detected-project`. The global configuration is searched
+  in the user configuration directory
+  (`$XDG_CONFIG_HOME`/`ocamlformat`, or `~/.config`/`ocamlformat`), then in
+  each of the system configuration directories of `$XDG_CONFIG_DIRS`
+  (`/etc/xdg` by default).
+
 ## 0.30.0
 
 ### Highlight

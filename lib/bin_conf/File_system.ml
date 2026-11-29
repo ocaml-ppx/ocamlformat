@@ -36,7 +36,14 @@ let root_ocamlformat_file ~root =
   in
   Fpath.(root / dot_ocamlformat)
 
-let xdg_config () =
+(* Global config file lookup, following the XDG Base Directory
+   Specification: the user config file
+   ([$XDG_CONFIG_HOME]/[ocamlformat], or [$HOME/.config]/[ocamlformat] by
+   default) is searched first, then the system config file in each of the
+   directories of [$XDG_CONFIG_DIRS] ([/etc/xdg] by default). The first
+   existing file wins. *)
+
+let user_config () =
   let xdg_config_home =
     match Stdlib.Sys.getenv_opt "XDG_CONFIG_HOME" with
     | None | Some "" -> (
@@ -51,14 +58,32 @@ let xdg_config () =
       if file_exists filename then Some filename else None
   | None -> None
 
+let system_config_dirs () =
+  match Stdlib.Sys.getenv_opt "XDG_CONFIG_DIRS" with
+  | None | Some "" -> [Fpath.v "/etc/xdg"]
+  | Some dirs ->
+      String.split_on_chars dirs ~on:[':']
+      |> List.filter_map ~f:(fun dir ->
+             if String.is_empty dir then Some (Fpath.v "/etc/xdg")
+             else Some (Fpath.v dir) )
+
+let system_config () =
+  List.find_map (system_config_dirs ()) ~f:(fun dir ->
+      let filename = Fpath.(dir / "ocamlformat") in
+      if file_exists filename then Some filename else None )
+
+let global_config () =
+  match user_config () with
+  | Some config -> Some config
+  | None -> system_config ()
+
 type t =
   { ignore_files: Fpath.t list
   ; enable_files: Fpath.t list
   ; configuration_files: configuration_file list
   ; project_root: Fpath.t option }
 
-let make ~enable_outside_detected_project ~disable_conf_files
-    ~ocp_indent_config ~root ~file =
+let make ~disable_conf_files ~ocp_indent_config ~root ~file =
   let dir = Fpath.(file |> split_base |> fst) in
   let volume, dir = Fpath.split_volume dir in
   let segs = Fpath.segs dir |> List.rev in
@@ -107,13 +132,16 @@ let make ~enable_outside_detected_project ~disable_conf_files
       ; configuration_files= []
       ; project_root= None }
   in
-  (* Outside of a detected project, only apply the global config file when
-     [--enable-outside-detected-project] is set and no [.ocamlformat] file
-     has been found. *)
-  if List.is_empty fs.configuration_files && enable_outside_detected_project
-  then
-    match xdg_config () with
-    | Some xdg -> {fs with configuration_files= [Ocamlformat xdg]}
+  (* When no [.ocamlformat] config file has been found anywhere (in the
+     project or in an ancestor directory), fall back to the global config
+     file, searched in the user configuration directory and then in the
+     system configuration directories. The global config is applied even
+     without [--enable-outside-detected-project]: by installing a global
+     config file, a user or an administrator explicitly chooses it to be
+     the default style, so there is no reason to refuse to apply it. *)
+  if List.is_empty fs.configuration_files then
+    match global_config () with
+    | Some config -> {fs with configuration_files= [Ocamlformat config]}
     | None -> fs
   else fs
 
