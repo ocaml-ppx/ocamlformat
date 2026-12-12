@@ -55,7 +55,6 @@
   dune
   dune-build-info
   either
-  fix
   (fpath
    (>= 0.7.3))
   (menhir
