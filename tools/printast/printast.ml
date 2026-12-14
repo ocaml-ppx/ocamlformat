@@ -1,4 +1,3 @@
-open! Stdio
 open Ocamlformat_lib
 
 let ocaml_version = Ocaml_version.sys_version
@@ -35,5 +34,5 @@ let () =
     Option.value ~default:Syntax.Use_file (Syntax.of_fname inputf)
   in
   Printf.printf "Reading %S\n" inputf ;
-  let content = In_channel.read_all inputf in
+  let content = In_channel.(with_open_bin inputf input_all) in
   parse_and_print Format.std_formatter syntax ~input_name:inputf content
