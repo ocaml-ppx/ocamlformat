@@ -1,3 +1,4 @@
 (executable
  (name printast)
- (libraries ocamlformat_lib))
+ (optional)
+ (libraries ocamlformat-lib))
