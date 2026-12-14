@@ -1,4 +1,5 @@
-(executable
- (name printast)
- (optional)
+(executables
+ (names printast)
+ (public_names -) ; Hack to attach a private executable to a package
+ (package ocamlformat-lib)
  (libraries ocamlformat-lib))
