@@ -151,6 +151,15 @@ module Pcty : sig
   val break_let_open : Conf.t -> rhs:class_type -> Fmt.t
 end
 
+module Typ : sig
+  val arrow_pro : ?pro:string -> Conf.t -> Fmt.t
+  (** Align the first element of a chain of [->]. *)
+
+  val get_arrow :
+    ?pro:string -> Conf.t -> ctx:Ast.t -> core_type -> bool * Fmt.t
+  (** Returns [arrow_box, arrow_pro]. *)
+end
+
 val get_or_pattern_is_nested : ctx:Ast.t -> pattern -> bool
 (** Whether an or-pattern should be disambiguated. *)
 

@@ -460,6 +460,33 @@ module Pcty = struct
   let break_let_open _conf ~rhs = break 1000 (if is_sig rhs then ~-2 else 0)
 end
 
+module Typ = struct
+  let arrow_pro ?pro (c : Conf.t) =
+    match pro with
+    | Some pro when ocp c ->
+        let indent =
+          if Poly.(c.fmt_opts.break_separators.v = `Before) then 2 else 0
+        in
+        fits_breaks ""
+          (String.make (Int.max 1 (indent - String.length pro)) ' ')
+    | _ ->
+        fmt_if
+          Poly.(c.fmt_opts.break_separators.v = `Before)
+          (fmt_or (ocp c) (fits_breaks "" "") (fits_breaks "" "   "))
+
+  let in_arrow_chain ~ctx typ =
+    match (typ, ctx) with
+    | ( {ptyp_desc= Ptyp_arrow _ | Ptyp_functor _; ptyp_attributes= []; _}
+      , Typ {ptyp_desc= Ptyp_arrow (_, rhs) | Ptyp_functor (_, _, _, rhs); _}
+      ) ->
+        phys_equal rhs typ
+    | _ -> false
+
+  let get_arrow ?pro c ~ctx typ =
+    if in_arrow_chain ~ctx typ then (false, noop)
+    else (true, arrow_pro ?pro c)
+end
+
 (* Whether [pat] appears in [ctx] as a match/function/try case. *)
 let get_or_pattern_is_nested ~ctx pat =
   let check_cases = List.exists ~f:(fun c -> phys_equal c.pc_lhs pat) in

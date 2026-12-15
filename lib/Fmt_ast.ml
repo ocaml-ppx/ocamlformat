@@ -831,25 +831,17 @@ and fmt_arrow_param c ctx {pap_label= lI; pap_loc= locI; pap_type= tI} =
   in
   hvbox 0 (Cmts.fmt_before c locI $ arg)
 
-(** Format [Ptyp_arrow]. [indent] can be used to override the indentation
-    added for the break-separators option. [parent_has_parens] is used to
-    align arrows to parentheses. *)
-and fmt_arrow_type c ~ctx ?indent ~parens ~parent_has_parens args fmt_ret_typ
-    =
-  let indent =
-    match indent with
-    | Some k -> k
-    | None ->
-        fmt_if
-          Poly.(c.conf.fmt_opts.break_separators.v = `Before)
-          (fmt_or c.conf.fmt_opts.ocp_indent_compat.v (fits_breaks "" "")
-             (fits_breaks "" "   ") )
-  and ret_typ =
+(** Format [Ptyp_arrow]. [pro] can be used to override the indentation added
+    for the break-separators option. [parent_has_parens] is used to align
+    arrows to parentheses. *)
+and fmt_arrow_type c ~ctx ?(pro = Params.Typ.arrow_pro c.conf) ~parens
+    ~parent_has_parens args fmt_ret_typ =
+  let ret_typ =
     match fmt_ret_typ with
     | Some k -> arrow_sep c ~parens:parent_has_parens $ k
     | None -> noop
   in
-  indent
+  pro
   $ wrap_if parens (str "(") (str ")")
       ( list args
           (arrow_sep c ~parens:parent_has_parens)
@@ -881,7 +873,10 @@ and fmt_core_type c ?(box = true) ?pro ?(pro_space = true) ?constraint_ctx
      )
   @@
   let parens = parenze_typ xtyp in
-  hvbox_if box 0
+  let arrow_box, arrow_pro =
+    Params.Typ.get_arrow ?pro c.conf ~ctx:ctx0 typ
+  in
+  hvbox_if (box && arrow_box) 0
   @@ Params.parens_if
        (match typ.ptyp_desc with Ptyp_tuple _ -> false | _ -> parens)
        c.conf
@@ -908,20 +903,8 @@ and fmt_core_type c ?(box = true) ?pro ?(pro_space = true) ?constraint_ctx
   | Ptyp_arrow (args, ret_typ) ->
       Cmts.relocate c.cmts ~src:ptyp_loc
         ~before:(List.hd_exn args).pap_type.ptyp_loc ~after:ret_typ.ptyp_loc ;
-      let indent =
-        match pro with
-        | Some pro when c.conf.fmt_opts.ocp_indent_compat.v ->
-            let indent =
-              if Poly.(c.conf.fmt_opts.break_separators.v = `Before) then 2
-              else 0
-            in
-            Some
-              (fits_breaks ""
-                 (String.make (Int.max 1 (indent - String.length pro)) ' ') )
-        | _ -> None
-      in
       let fmt_ret_typ = fmt_core_type c (sub_typ ~ctx ret_typ) in
-      fmt_arrow_type c ~ctx ?indent ~parens:parenze_constraint_ctx
+      fmt_arrow_type c ~ctx ~pro:arrow_pro ~parens:parenze_constraint_ctx
         ~parent_has_parens:parens args (Some fmt_ret_typ)
   | Ptyp_constr (lid, []) -> fmt_longident_loc c lid
   | Ptyp_constr (lid, [t1]) ->
@@ -1077,16 +1060,16 @@ and fmt_core_type c ?(box = true) ?pro ?(pro_space = true) ?constraint_ctx
         | Labelled l -> fmt_str_loc c l $ str ":" $ cut_break
         | Optional _ -> assert false (* Not produced by the parser *)
       in
-      hovbox_if box 0
-        ( (let pro =
-             hvbox 2
-               ( fmt_lbl $ str "(" $ str "module" $ space_break
-               $ fmt_str_loc c lid $ str " :" )
-             $ break 1 2
-           in
-           fmt_package_type c ctx ~parens:false ~pro ptyp $ str ")" )
-        $ arrow_sep c ~parens
-        $ fmt_core_type c ~pro_space:false (sub_typ ~ctx rhs) )
+      arrow_pro
+      $ (let pro =
+           hvbox 2
+             ( fmt_lbl $ str "(" $ str "module" $ space_break
+             $ fmt_str_loc c lid $ str " :" )
+           $ break 1 2
+         in
+         fmt_package_type c ctx ~parens:false ~pro ptyp $ str ")" )
+      $ arrow_sep c ~parens
+      $ fmt_core_type c (sub_typ ~ctx rhs)
 
 and fmt_package_type_cnstrs c ctx cnstrs =
   let fmt_cstr ~first ~last:_ (lid, typ) =
