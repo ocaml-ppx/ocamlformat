@@ -439,13 +439,17 @@ let for_comparison =
 
 let incr_general'' =
   ( incr_general
-    :> (module C1 : CoerceToInt)
-       -> (module CoerceFromInt with type b = C1.a) -> C1.a -> C1.a )
+    :>    (module C1 : CoerceToInt)
+       -> (module CoerceFromInt with type b = C1.a)
+       -> C1.a
+       -> C1.a )
 
 let incr_general' =
   ( incr_general
-    : (module C1 : CoerceToInt)
-      -> (module CoerceFromInt with type b = C1.a) -> C1.a -> C1.a )
+    :    (module C1 : CoerceToInt)
+      -> (module CoerceFromInt with type b = C1.a)
+      -> C1.a
+      -> C1.a )
 
 (* Test that variance is correctly used during subtyping *)
 

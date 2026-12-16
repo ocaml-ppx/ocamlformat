@@ -409,3 +409,20 @@ let () =
       *)
       Some _ ) -> x
 ;;
+
+module M : sig
+  val dump_file
+    :  ?recursive:bool
+    -> ?overwrite:bool
+    -> (module D : Techo_core.Sigs.dumpable)
+    -> scope:Techo_core.Workspace.Scope.t
+    -> Virtfs.Path.t
+    -> D.t
+    -> ( unit
+         , < Techo_fs.Operation.info
+           ; Techo_fs.Operation.manip
+           ; Operation.failable
+           ; .. > )
+         Techo_core.eff
+end =
+  M

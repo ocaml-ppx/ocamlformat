@@ -97,9 +97,10 @@ let to_clambda_function (id, (function_decl : Flambda.function_declaration))
 ;;
 
 let f
-  : (module M : S
-      with type foo = foooooooooooooooooooooooooooooooooooooo
-       and type foo = foooooooooooooooooooooooooooooooooooooo) -> fooo
+  :  (module M : S
+       with type foo = foooooooooooooooooooooooooooooooooooooo
+        and type foo = foooooooooooooooooooooooooooooooooooooo)
+    -> fooo
   =
   f
 ;;
@@ -108,7 +109,8 @@ let f
   :  fooooooooooooooooooooooooooooooooooooo
   -> (module M : S
        with type foo = foooooooooooooooooooooooooooooooooooooo
-        and type foo = foooooooooooooooooooooooooooooooooooooo) -> fooo
+        and type foo = foooooooooooooooooooooooooooooooooooooo)
+  -> fooo
   =
   f
 ;;
@@ -116,14 +118,16 @@ let f
 let f
   :  fooooooooooooooooooooooooooooooooooooo
   -> (module Foooooooooooooooooooooooooooooooooooooo :
-       Foooooooooooooooooooooooooooooooooooooo) -> fooo
+       Foooooooooooooooooooooooooooooooooooooo)
+  -> fooo
   =
   f
 ;;
 
 let f
-  : (module Foooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo :
-      S) -> fooo
+  :  (module Foooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo :
+       S)
+    -> fooo
   =
   f
 ;;

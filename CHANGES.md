@@ -21,6 +21,8 @@ profile. This started with version 0.26.0.
 
 ### Fixed
 
+- Fix bad indentation of function signatures with modules (#2866, @Julow)
+
 - Fix dropped comment with `if-then-else = keyword-first` (#2853, @Julow)
 
 - Fix closing parenthesis indentation in some expressions and pattern with

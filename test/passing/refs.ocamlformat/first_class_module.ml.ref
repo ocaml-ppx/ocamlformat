@@ -135,7 +135,7 @@ let _ =
 
 let f :
     (* a *)
-    (module (* a *) M (* a *) : (* a *) S)
+       (module (* a *) M (* a *) : (* a *) S)
     -> (* a *)
        (* a *)
        fooo =
@@ -143,9 +143,9 @@ let f :
 
 let f :
     (* a *)
-    (module (* a *) Foooooooooooooooooooooooooooooooooooooo (* a *) :
-      (* a *)
-    Foooooooooooooooooooooooooooooooooooooo)
+       (module (* a *) Foooooooooooooooooooooooooooooooooooooo (* a *) :
+         (* a *)
+       Foooooooooooooooooooooooooooooooooooooo)
     -> (* a *)
        (* a *)
        fooo =
