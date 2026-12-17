@@ -2,6 +2,13 @@ let _ =
   let f ~y = y + 1 in
   f ~y:(y : int)
 
+let _ =
+  f ~ys:(ys :> t)
+
+let _ =
+  f ~ys:(ys : [`A|`B] :> [`A|`B|`C])
+
+
 let () =
   very_long_function_name
     ~very_long_argument_label:(fun

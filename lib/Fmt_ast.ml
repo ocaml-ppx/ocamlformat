@@ -1732,8 +1732,10 @@ and fmt_label_arg ?(box = true) ?eol c (lbl, ({ast= arg; _} as xarg)) =
   | (Labelled l | Optional l), Pexp_ident {txt= Lident i; loc}
     when String.equal l.txt i && List.is_empty arg.pexp_attributes ->
       Cmts.fmt c loc @@ Cmts.fmt c ?eol arg.pexp_loc @@ fmt_label lbl noop
-  | ( (Labelled l | Optional l)
+  | ( (Labelled l | Optional l) as lbl
     , Pexp_constraint ({pexp_desc= Pexp_ident {txt= Lident i; _}; _}, _) )
+  | ( (Labelled l | Optional l) as lbl
+    , Pexp_coerce ({pexp_desc= Pexp_ident {txt= Lident i; _}; _}, _, _) )
     when String.equal l.txt i
          && List.is_empty arg.pexp_attributes
          && Ocaml_version.(
@@ -1743,7 +1745,7 @@ and fmt_label_arg ?(box = true) ?eol c (lbl, ({ast= arg; _} as xarg)) =
         match lbl with
         | Labelled _ -> str "~"
         | Optional _ -> str "?"
-        | Nolabel -> noop
+        | Nolabel -> assert false
       in
       lbl $ fmt_expression c ~box xarg
   | (Labelled _ | Optional _), _ when Cmts.has_after c.cmts xarg.ast.pexp_loc
