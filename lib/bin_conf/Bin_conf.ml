@@ -76,12 +76,14 @@ let info =
         "(*) $(b,.ocamlformat) files in current and all ancestor \
          directories for each input file are used, applied from top to \
          bottom, overriding the settings each time a file is applied, \
-         stopping at the project root. If no project root and no \
-         $(b,ocamlformat) file has been found, and if the option \
-         $(b,enable-outside-detected-project) is set, the global \
-         $(b,ocamlformat) file defined in $(b,\\$XDG_CONFIG_HOME) (or in \
-         $(b,\\$HOME/.config) if $(b,\\$XDG_CONFIG_HOME) is undefined) is \
-         used."
+         stopping at the project root. If no $(b,.ocamlformat) file has \
+         been found, the global $(b,ocamlformat) config file is used: it is \
+         searched in $(b,\\$XDG_CONFIG_HOME) (or in $(b,\\$HOME/.config) if \
+         $(b,\\$XDG_CONFIG_HOME) is undefined), then in each of the \
+         directories of $(b,\\$XDG_CONFIG_DIRS) (/etc/xdg by default). \
+         The global config file is applied by default, without needing \
+         $(b,--enable-outside-detected-project); this option still allows \
+         formatting when no configuration at all is found."
     ; `P
         "If the $(b,disable) option is not set, an $(b,.ocamlformat-ignore) \
          file specifies files that OCamlFormat should ignore. Each line in \
@@ -119,24 +121,24 @@ let enable_outside_detected_project =
   let enable =
     let doc_enable =
       Format.sprintf
-        "Read $(b,.ocamlformat) config files outside the current project \
-         when no project root has been detected for the input file. The \
-         project root of an input file is taken to be the nearest ancestor \
-         directory that contains a %s file. If $(b,.ocamlformat) config \
-         files are located in the same directory or parents they are \
-         applied, if no $(b,.ocamlformat) file is found then the global \
-         configuration defined in $(b,\\$XDG_CONFIG_HOME/.ocamlformat) (or \
-         in $(b,\\$HOME/.config/.ocamlformat) if $(b,\\$XDG_CONFIG_HOME) is \
-         undefined) is applied."
+        "Format input files even when no configuration has been found. \
+         The project root of an input file is taken to be the nearest \
+         ancestor directory that contains a %s file. If $(b,.ocamlformat) \
+         config files are located in the same directory or parents they \
+         are applied; if no $(b,.ocamlformat) file is found then the \
+         global configuration is applied (see the documentation), and if \
+         no global configuration exists either, the default configuration \
+         is used."
         witness
     in
     Arg.info ["enable-outside-detected-project"] ~doc:doc_enable ~docs
   in
   let disable =
     let doc_disable =
-      "If no $(b,.ocamlformat) config files have been detected, disable the \
-       formatting. OCamlFormat is disabled outside of a detected project by \
-       default, to enable the opposite behavior use \
+      "If no $(b,.ocamlformat) config files have been detected, disable \
+       the formatting. OCamlFormat is disabled when no configuration at \
+       all is found (no $(b,.ocamlformat) file and no global config \
+       file), to be able to format with the default configuration use \
        $(b,--enable-outside-detected-project)."
     in
     Arg.info ["disable-outside-detected-project"] ~doc:doc_disable ~docs
@@ -549,8 +551,7 @@ let path_to_absolute f =
 let build_config ~enable_outside_detected_project ~root ~file ~is_stdin =
   let file_abs = path_to_absolute (Fpath.v file) in
   let fs =
-    File_system.make ~enable_outside_detected_project
-      ~disable_conf_files:!global_conf.disable_conf_files
+    File_system.make ~disable_conf_files:!global_conf.disable_conf_files
       ~ocp_indent_config:!global_conf.ocp_indent_config ~root ~file:file_abs
   in
   (* [version-check] can be modified by cmdline (evaluated last) but could
