@@ -168,7 +168,11 @@ and[@foo] t = int
 
 type%foo [@foo] t += T
 type t += A = M.A [@a]
-type t += B = M.A [@b] | C = M.A [@c] [@@t]
+
+type t +=
+  | B = M.A [@b]
+  | C = M.A [@c]
+  [@@t]
 
 class%foo [@foo] x = x
 
@@ -330,7 +334,10 @@ let b3 : bar = c3#cast (Class Bar)
 (* Exception Bad_cast *)
 
 type foo = ..
-type foo += A | B of int
+
+type foo +=
+  | A
+  | B of int
 
 let is_a x =
   match x with
@@ -367,12 +374,20 @@ end
 type foo = ..
 
 module M = struct
-  type foo += A of int | B of string
-  type foo += C of int | D of float
+  type foo +=
+    | A of int
+    | B of string
+
+  type foo +=
+    | C of int
+    | D of float
 end
 
 module type S = sig
-  type foo += B of string | C of int
+  type foo +=
+    | B of string
+    | C of int
+
   type foo += D of float
   type foo += A of int
 end
@@ -382,7 +397,10 @@ module M_S : S = M
 (* Extensions can be GADTs *)
 
 type 'a foo = ..
-type _ foo += A : int -> int foo | B : int foo
+
+type _ foo +=
+  | A : int -> int foo
+  | B : int foo
 
 let get_num : type a. a foo -> a -> a option =
   fun f i1 ->
@@ -461,8 +479,16 @@ type M.foo += A2 = M.A1
 type 'a foo = ..
 type 'a foo1 = 'a foo = ..
 type 'a foo2 = 'a foo = ..
-type 'a foo1 += A of int | B of 'a | C : int foo1
-type 'a foo2 += D = A | E = B | F = C
+
+type 'a foo1 +=
+  | A of int
+  | B of 'a
+  | C : int foo1
+
+type 'a foo2 +=
+  | D = A
+  | E = B
+  | F = C
 
 (* Extensions must obey variances *)
 
@@ -480,7 +506,9 @@ type +'a bar += D of (int -> 'a) (* ERROR: type variances do not match *)
 (* Exceptions are compatible with extensions *)
 
 module M : sig
-  type exn += Foo of int * float | Bar : 'a list -> exn
+  type exn +=
+    | Foo of int * float
+    | Bar : 'a list -> exn
 end = struct
   exception Bar : 'a list -> exn
   exception Foo of int * float
@@ -490,14 +518,18 @@ module M : sig
   exception Bar : 'a list -> exn
   exception Foo of int * float
 end = struct
-  type exn += Foo of int * float | Bar : 'a list -> exn
+  type exn +=
+    | Foo of int * float
+    | Bar : 'a list -> exn
 end
 
 exception Foo of int * float
 exception Bar : 'a list -> exn
 
 module M : sig
-  type exn += Foo of int * float | Bar : 'a list -> exn
+  type exn +=
+    | Foo of int * float
+    | Bar : 'a list -> exn
 end = struct
   exception Bar = Bar
   exception Foo = Foo
@@ -506,7 +538,10 @@ end
 (* Test toplevel printing *)
 
 type foo = ..
-type foo += Foo of int * int option | Bar of int option
+
+type foo +=
+  | Foo of int * int option
+  | Bar of int option
 
 let x = Foo (3, Some 4), Bar (Some 5) (* Prints Foo and Bar successfully *)
 
@@ -526,7 +561,10 @@ let y = x (* Prints Bar and part of Foo (which has been shadowed) *)
 (* Test Obj functions *)
 
 type foo = ..
-type foo += Foo | Bar of int
+
+type foo +=
+  | Foo
+  | Bar of int
 
 let extension_name e = Obj.extension_name (Obj.extension_constructor e)
 let extension_id e = Obj.extension_id (Obj.extension_constructor e)
@@ -4927,7 +4965,9 @@ module Common = struct
 end
 
 module M1 = struct
-  type Common.msg += Reload of string | Alert of string
+  type Common.msg +=
+    | Reload of string
+    | Alert of string
 
   let handle fallback = function
     | Reload s -> print_endline ("Reload " ^ s)

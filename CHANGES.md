@@ -21,6 +21,8 @@ profile. This started with version 0.26.0.
 
 ### Fixed
 
+- Respect `type-decl=sparse` for type extensions (#<PR_NUMBER>, @ThanhNguyxn07)
+
 - Fix bad indentation of function signatures with modules (#2866, @Julow)
 
 - Fix dropped comment with `if-then-else = keyword-first` (#2853, @Julow)

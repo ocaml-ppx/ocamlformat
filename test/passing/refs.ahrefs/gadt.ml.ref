@@ -12,7 +12,9 @@ type (_, _, _, _, _) gadt =
 
 type _ t = ..
 
-type _ t += A : int | B : int -> int
+type _ t +=
+  | A : int
+  | B : int -> int
 
 type t = A : (int -> int) -> int
 

@@ -14,7 +14,9 @@ type t =
   | A of int (** a *)
   | B of int (** b *)
 
-type t += A of int (** a *) | B of int (** b *)
+type t +=
+  | A of int (** a *)
+  | B of int (** b *)
 
 [@@@ocamlformat "doc-comments-padding=1"]
 
@@ -34,4 +36,6 @@ type t =
   | A of int (** a *)
   | B of int (** b *)
 
-type t += A of int (** a *) | B of int (** b *)
+type t +=
+  | A of int (** a *)
+  | B of int (** b *)
