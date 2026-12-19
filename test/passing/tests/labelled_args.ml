@@ -8,6 +8,32 @@ let _ =
 let _ =
   f ~ys:(ys : [`A|`B] :> [`A|`B|`C])
 
+let _ =
+  f ?y:(y : int)
+
+let _ =
+  f ?y:(y :> int)
+
+let _ =
+  f ?y:(y : t :> s)
+
+let _ =
+  f ~y:(y [@attr] : int)
+
+let _ =
+  f ~y:(y [@attr] :> int)
+
+let _ =
+  f ~y:(y [@attr] : t :> s)
+
+let _ =
+  f ~y:((y : int) [@attr])
+
+let _ =
+  f ~y:((y :> int) [@attr])
+
+let _ =
+  f ~y:((y : t :> s) [@attr])
 
 let () =
   very_long_function_name
