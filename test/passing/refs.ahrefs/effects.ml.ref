@@ -56,7 +56,9 @@ let invert (type a) ~(iter : (a -> unit) -> unit) : a Seq.t =
     | () -> Seq.Nil
     | effect M.Yield v, k -> Seq.Cons (v, continue k)
 
-type _ Effect.t += E : int t | F : string t
+type _ Effect.t +=
+  | E : int t
+  | F : string t
 let foo () = perform F
 
 let bar () = try foo () with effect E, k -> failwith "impossible"

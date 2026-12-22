@@ -3803,6 +3803,7 @@ and fmt_type_extension c ctx ~pro ?epi
   let doc, _doc_after, attrs_before, attrs_after =
     fmt_docstring_around_item_attrs ~force_before:true c ptyext_attributes
   in
+  let sparse = Poly.(c.conf.fmt_opts.type_decl.v = `Sparse) in
   let fmt_ctor ctor = hvbox 0 (fmt_extension_constructor c ctx ctor) in
   Cmts.fmt c ptyext_loc
   @@ hvbox 2
@@ -3821,7 +3822,9 @@ and fmt_type_extension c ctx ~pro ?epi
            $ fmt_private_flag c ptyext_private
            $ list_fl ptyext_constructors (fun ~first ~last:_ x ->
                let bar_fits = if first then "" else "| " in
-               cbreak ~fits:("", 1, bar_fits) ~breaks:("", 0, "| ")
+               fmt_or (sparse && not first)
+                 (force_break $ str "| ")
+                 (cbreak ~fits:("", 1, bar_fits) ~breaks:("", 0, "| "))
                $ fmt_ctor x ) )
        $ fmt_item_attributes c ~pre:(Break (1, 0)) attrs_after
        $ fmt_opt epi )
